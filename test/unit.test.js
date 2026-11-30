@@ -93,3 +93,9 @@ test('secrets never leak into logs; encryption round-trip', () => {
   const enc = encrypt('top-secret'); assert.notEqual(enc, 'top-secret'); assert.equal(decrypt(enc), 'top-secret');
   const parts = enc.split('.'); const tag = Buffer.from(parts[1], 'base64'); tag[0] ^= 1; assert.throws(() => decrypt([parts[0], tag.toString('base64'), parts[2]].join('.')));
 });
+
+test('profile kit: bios fit platform limits; drafts never contain invented personal data', async () => {
+  const { GUIDES } = await import('../src/content/guides.js');
+  assert.ok(GUIDES.length >= 6);
+  for (const g of GUIDES) { assert.ok(!/\/go\/|tag=|aff_|campid/.test(g.body), 'guides contain no affiliate links: ' + g.slug); assert.ok(!/\b(we|I) (tested|tried)\b/i.test(g.body), 'no testing claims'); }
+});

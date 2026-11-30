@@ -30,7 +30,7 @@ export const CATALOG = [
   },
   {
     id: 'awin', name: 'Awin', kind: 'network', priority: 2,
-    signup_url: 'https://www.awin.com',
+    signup_url: 'https://ui.awin.com/publisher-signup',
     fit: { physical_products: 4, gadgets: 4, short_video: 4, international: 5, note: 'אלפי מותגים, חזק באירופה; כולל AliExpress ומותגי טכנולוגיה' },
     israel: { level: 'third_party', note: 'תשלומים בינלאומיים דרך Payoneer (רשמי, אך ישראל לא מוזכרת במפורש). יאומת בטופס' },
     requirements: { level: 'official', text: 'פיקדון 1 (EUR/GBP/USD) בהרשמה שמוחזר עם התשלום הראשון. כל מפרסם מאשר בנפרד', source: 'https://success.awin.com/articles/en_US/Knowledge/Why-do-I-have-to-pay-the-sign-up-fee' },

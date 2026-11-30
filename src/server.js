@@ -19,6 +19,7 @@ import { integrationReport } from './services/status.js';
 import { CATALOG, TO_INVESTIGATE, registrationPlan } from './networks/catalog.js';
 import { importFromUrl, rankOpportunities, scoreOpportunity } from './services/opportunities.js';
 import { testAdapter } from './networks/adapters.js';
+import { profileKit } from './content/profile-kit.js';
 import { startScheduler } from './scheduler.js';
 
 const app = new Hono();
@@ -169,6 +170,7 @@ api.post('/links/:id/confirm', wrap(async c => { await confirmLinkManually(+c.re
 // Multi-network catalog, opportunities, one-click import
 api.get('/catalog', wrap(async () => { const db = Object.fromEntries((await many('SELECT * FROM affiliate_networks')).map(n => [n.id, n])); return { networks: CATALOG.map(n => ({ ...n, account: db[n.id] || null })), plan: registrationPlan(), to_investigate: TO_INVESTIGATE }; }));
 api.post('/import', wrap(async c => { const b = await body(c); if (!/^https:\/\//.test(b.url || '')) throw new Error('הדבק קישור https למוצר'); return importFromUrl(b); }));
+api.get('/kit', wrap(() => profileKit()));
 api.get('/opportunities', wrap(() => rankOpportunities({ limit: 100 })));
 api.post('/products/:id/opportunity', wrap(async c => scoreOpportunity(+c.req.param('id'))));
 api.post('/adapters/:id/test', wrap(async c => testAdapter(c.req.param('id'))));
@@ -221,7 +223,7 @@ api.get('/agents', wrap(async () => many(`SELECT agent, count(*)::int actions, m
 api.get('/notifications', wrap(() => many('SELECT * FROM notifications ORDER BY id DESC LIMIT 100')));
 api.post('/notifications/read', wrap(async () => { await q('UPDATE notifications SET read=true'); return { ok: true }; }));
 api.get('/settings', wrap(async () => Object.fromEntries((await many('SELECT key,value FROM settings')).map(r => [r.key, r.value]))));
-const EDITABLE_SETTINGS = ['limits', 'require_user_approval_before_publish', 'language', 'discovery', 'business', 'youtube_api_audited', 'tiktok_api_audited'];
+const EDITABLE_SETTINGS = ['public_domain', 'social_profiles', 'limits', 'require_user_approval_before_publish', 'language', 'discovery', 'business', 'youtube_api_audited', 'tiktok_api_audited'];
 api.put('/settings/:key', wrap(async c => { const k = c.req.param('key'); if (!EDITABLE_SETTINGS.includes(k)) throw new Error('הגדרה לא ניתנת לעריכה'); await setSetting(k, (await body(c)).value); await log('security', 'setting_changed', `הגדרה שונתה: ${k}`, {}, 'audit'); return { ok: true }; }));
 const SECRET_NAMES = ['aliexpress_api', 'ebay_api', 'anthropic_api_key', 'openai_api_key', 'youtube_api_key', 'reddit_app', 'youtube_app', 'instagram_app', 'tiktok_app', 'awin_api', 'impact_api', 'cj_api'];
 api.get('/secrets', wrap(async () => { const have = await many('SELECT name, updated_at FROM secrets'); return SECRET_NAMES.map(n => ({ name: n, set: have.some(h => h.name === n), updated_at: have.find(h => h.name === n)?.updated_at || null })); }));

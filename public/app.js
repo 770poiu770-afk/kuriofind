@@ -156,7 +156,11 @@ const VIEWS = {
     const LV = { official: ['verified', 'רשמי'], third_party: ['pending', 'מקור צד ג\''], unverified: ['requires_action', 'לא אומת'] };
     const lv = l => `<span class="b ${LV[l][0]}">${LV[l][1]}</span>`;
     const src = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" class="small">מקור</a>` : '';
-    $('#view').innerHTML = `<div class="card"><h3>סדר הרשמה מומלץ</h3><div class="muted small" style="margin-bottom:8px">מחושב לפי: זכאות מישראל (רמת אימות), התאמה לגאדג'טים ולוידאו קצר, קלות אישור, ויצירת קישורים אוטומטית. זו הערכה, לא הבטחת קבלה.</div>
+    const kit = await api('/kit');
+    $('#view').innerHTML = `<div class="card"><h3>טיוטות בקשה — AliExpress Portals ו-Awin</h3><div class="small" style="color:var(--amber);margin-bottom:8px">טיוטה לבדיקתך בלבד. שום דבר לא נשלח אוטומטית. שדות "[ימולא על ידך]" — רק מידע אמיתי.${kit.missing.length ? ' חסר: ' + kit.missing.map(esc).join(' · ') : ''}</div>
+      <div class="grid g2">${Object.values(kit.applications).map(a => `<div class="card"><div class="row"><b class="grow">${esc(a.network)}</b>${badge('draft')}<a class="btn ghost sm" href="${esc(a.url)}" target="_blank" rel="noopener">טופס רשמי ↗</a></div><table class="small">${a.fields.map(([f, v]) => `<tr><th style="width:30%">${esc(f)}</th><td>${esc(v)} ${v.startsWith('[') ? '' : `<button class="btn ghost sm" data-copy="${esc(v)}">העתק</button>`}</td></tr>`).join('')}</table></div>`).join('')}</div>
+      <h3 style="margin-top:14px">אתר במקום רשתות חברתיות?</h3><table class="small"><tr><th>רשת</th><th>אתר</th><th>רשתות חברתיות</th></tr>${kit.research.map(r => `<tr><td>${esc(r.network)}</td><td>${esc(r.website)}</td><td>${esc(r.social)} <a href="${esc(r.source)}" target="_blank" rel="noopener">מקור</a></td></tr>`).join('')}</table></div>
+      <div class="card" style="margin-top:14px"><h3>סדר הרשמה מומלץ</h3><div class="muted small" style="margin-bottom:8px">מחושב לפי: זכאות מישראל (רמת אימות), התאמה לגאדג'טים ולוידאו קצר, קלות אישור, ויצירת קישורים אוטומטית. זו הערכה, לא הבטחת קבלה.</div>
       <table>${cat.plan.map((p, i) => `<tr><td><b>${i + 1}. ${esc(p.name)}</b></td><td class="score">${p.score}</td><td class="small muted">${esc(p.why[0])}</td><td>${badge((cat.networks.find(n => n.id === p.id)?.account?.status) || 'not_applied')}</td></tr>`).join('')}</table>
       <div class="small muted" style="margin-top:8px">רשתות נוספות לבדיקה בהמשך: ${cat.to_investigate.map(esc).join(' · ')}</div></div>
       <div class="card small" style="margin:14px 0">המערכת תומכת בכל הרשתות במקביל: לכל מוצר קישורים מכמה רשתות, כל קישור נבדק מול החשבון שלו, ורשת נחשבת "פעילה" רק עם מזהה אמיתי ותיעוד אישור.</div>
@@ -174,6 +178,7 @@ const VIEWS = {
         <div class="row"><div class="grow"><label>Tracking ID</label><input name="tracking_tag" dir="ltr" value="${esc(a.tracking_tag || '')}"></div><div class="grow"><label>Publisher / Campaign ID</label><input name="publisher_id" dir="ltr" value="${esc(a.publisher_id || '')}"></div></div>
         <label>איך אומת (חובה כשמסמנים "פעיל")</label><input name="evidence" placeholder="למשל: מייל אישור מתאריך…"><label>הערות</label><input name="notes" value="${esc(a.notes || '')}"><div style="margin-top:10px"><button class="btn sm">${t('save')}</button></div></form></details></div>`; }).join('')}</div>`;
     document.querySelectorAll('[data-net]').forEach(f => f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (!d.evidence) delete d.evidence; act(e.submitter, () => api('/networks/' + f.dataset.net, { method: 'PATCH', body: d }), 'נשמר').then(r => r && route()); });
+    document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('הועתק'); });
     document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => act(b, () => api(`/adapters/${b.dataset.test}/test`, { body: {} }), r => r.ok ? 'חיבור API תקין ✓' : r.ok === null ? r.note : 'נכשל: ' + r.error));
   },
 
@@ -237,9 +242,22 @@ const VIEWS = {
       ${a.token_expires_at ? `<div class="small muted">תוקף הרשאה: ${date(a.token_expires_at)}</div>` : ''}${a.last_error ? `<div class="small" style="color:var(--coral)">${esc(a.last_error)}</div>` : ''}
       <div class="small" style="margin:10px 0">${SOCIAL_GUIDE[a.platform]}</div>
       <div class="row">${has(a.platform + '_app') ? `<button class="btn sm" data-con="${a.platform}">${a.status === 'connected' ? 'חבר מחדש' : 'התחבר (OAuth רשמי)'}</button>` : `<button class="btn sm ghost" data-app="${a.platform}">הזן פרטי אפליקציית מפתחים</button>`}<button class="btn ghost sm" data-chk="${a.platform}">בדוק</button>${a.status === 'connected' ? `<button class="btn ghost sm" data-dis="${a.platform}">נתק</button>` : ''}</div></div>`).join('')}</div>
-      <div class="card" style="margin-top:16px"><h3>חומרי מותג להעלאה לפרופילים</h3><div class="row"><a class="btn ghost sm" href="/brand/profile-1080.png" download>תמונת פרופיל 1080</a><a class="btn ghost sm" href="/brand/banner-youtube-2560x1440.png" download>באנר YouTube</a><a class="btn ghost sm" href="/brand/logo-wordmark-dark.png" download>לוגו</a></div>
-      <label>ביו מוצע (EN)</label><textarea rows="2" readonly>Curious finds, worth discovering 🔎 Gadgets · smart home · useful everyday stuff. Affiliate links — we may earn a commission. AI-assisted visuals.</textarea>
-      <label>ביו מוצע (עברית)</label><textarea rows="2" readonly>מוצרים סקרנים ששווה לגלות 🔎 גאדג'טים · בית חכם · דברים שימושיים. קישורי שותפים — ייתכן שנקבל עמלה. ויזואל בעזרת AI.</textarea></div>`;
+      <div id="kit"></div>`;
+    const kit = await api('/kit'); const st = await api('/settings'); const sp = st.social_profiles || {};
+    const copy = (txt) => `<button class="btn ghost sm" data-copy="${esc(txt)}">העתק</button>`;
+    $('#kit').innerHTML = `<div class="card" style="margin-top:16px"><h3>ערכת פרופילים — מוכן להעתקה</h3>
+      ${kit.missing.length ? `<div class="small" style="color:var(--amber);margin-bottom:10px">לפני ההרשמה: ${kit.missing.map(esc).join(' · ')}</div>` : ''}
+      <div class="row" style="margin-bottom:12px"><a class="btn ghost sm" href="/brand/profile-1080.png" download>תמונת פרופיל 1080</a><a class="btn ghost sm" href="/brand/banner-youtube-2560x1440.png" download>באנר YouTube</a><a class="btn ghost sm" href="/brand/logo-wordmark-dark.png" download>לוגו</a><a class="btn ghost sm" href="${esc(kit.link_in_bio)}" target="_blank">דף הקישורים (link in bio) ↗</a></div>
+      <div class="grid g3">${Object.entries(kit.profiles).map(([k, p]) => `<div class="card"><h3>${{ tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' }[k]}</h3>
+        <table class="small"><tr><th>שם תצוגה</th><td>${esc(p.display_name)} ${copy(p.display_name)}</td></tr><tr><th>שם משתמש</th><td dir="ltr">${esc(p.username)}</td></tr><tr><th>קטגוריה</th><td>${esc(p.category)}</td></tr><tr><th>קישור</th><td dir="ltr">${esc(p.link)} ${copy(p.link)}</td></tr></table>
+        <label>ביו (EN) — ${p.checks.bio_en_len}/${p.limits.bio} ${p.checks.bio_en ? '✓' : '⚠ ארוך מדי'}</label><textarea rows="${k === 'youtube' ? 9 : 3}" readonly>${esc(p.bio_en)}</textarea>${copy(p.bio_en)}
+        ${p.bio_he ? `<label>ביו (HE) — ${p.checks.bio_he_len}/${p.limits.bio} ${p.checks.bio_he ? '✓' : '⚠'}</label><textarea rows="3" readonly>${esc(p.bio_he)}</textarea>${copy(p.bio_he)}` : ''}
+        ${p.keywords ? `<label>מילות מפתח לערוץ</label><div class="small">${p.keywords.map(esc).join(', ')}</div>` : ''}
+        <label>הגדרות חובה</label><ul class="small">${p.settings.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+      <h3 style="margin-top:16px">כתובות הפרופילים שלך (אחרי שתפתח אותם)</h3><form id="spf" class="row">${['tiktok', 'instagram', 'youtube'].map(k => `<input name="${k}" class="grow" dir="ltr" placeholder="https://www.${k}.com/@kuriofind" value="${esc(sp[k] || '')}">`).join('')}<button class="btn sm">${t('save')}</button></form>
+      <div class="small muted">הכתובות יופיעו באתר, בדף הקישורים ובטיוטות הבקשה לרשתות.</div></div>`;
+    document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(b.dataset.copy); toast('הועתק'); });
+    $('#spf').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); for (const [k, v] of Object.entries(d)) if (v && !/^https:\/\/(www\.)?(tiktok|instagram|youtube)\.com\//.test(v)) return toast('כתובת לא תקינה: ' + k, true); act(e.submitter, () => api('/settings/social_profiles', { method: 'PUT', body: { value: d } }), 'נשמר'); };
     document.querySelectorAll('[data-con]').forEach(b => b.onclick = () => act(b, async () => { const r = await api(`/social/${b.dataset.con}/connect`, { body: {} }); location.href = r.url; }));
     document.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => act(b, () => api(`/social/${b.dataset.chk}/check`, { body: {} }), r => r.ok ? 'החשבון תקין' : 'בעיה: ' + r.error).then(route));
     document.querySelectorAll('[data-dis]').forEach(b => b.onclick = () => act(b, () => api(`/social/${b.dataset.dis}/disconnect`, { body: {} }), 'נותק').then(route));

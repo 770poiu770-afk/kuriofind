@@ -4,10 +4,12 @@ import { BRAND } from './lib/brand.js';
 import { esc } from './lib/render.js';
 import { AMAZON_STATEMENT, DISCLOSURE } from './services/copy.js';
 import { publicBaseUrl } from './lib/core.js';
+import { GUIDES, guideBySlug } from './content/guides.js';
 
 const C = BRAND.colors;
 const CATS = { gadgets: 'Gadgets', smart_home: 'Smart Home', kitchen: 'Kitchen', beauty: 'Beauty & Care', travel: 'Travel', accessories: 'Accessories', everyday: 'Everyday', lifestyle: 'Lifestyle', home_improvement: 'Home Improvement' };
 
+let SOCIAL = {};
 function layout({ title, description, body, path = '/' }) {
   const t = title ? `${title} · Kuriofind` : 'Kuriofind — Curious finds, worth discovering';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,9 +36,9 @@ table.cmp{width:100%;border-collapse:collapse;margin:20px 0}table.cmp td,table.c
 video{width:100%;max-width:360px;border-radius:16px;border:1px solid var(--line)}
 </style></head><body>
 <header><div class="wrap"><a class="logo" href="/"><img src="/brand/favicon-64.png" alt=""><span>kurio<b>find</b></span></a>
-<nav><a href="/trending">Trending</a><a href="/collections">Collections</a><a href="/disclosure">Disclosure</a><a href="/contact">Contact</a></nav></div></header>
+<nav><a href="/guides">Guides</a><a href="/trending">Trending</a><a href="/collections">Collections</a><a href="/about">About</a></nav></div></header>
 <main class="wrap">${body}</main>
-<footer><div class="wrap"><div>© ${new Date().getFullYear()} Kuriofind. ${esc(DISCLOSURE.en.web)}</div><div><a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/disclosure">Affiliate disclosure</a> · <a href="/terms">Terms</a></div></div></footer>
+<footer><div class="wrap"><div>© ${new Date().getFullYear()} Kuriofind. ${esc(DISCLOSURE.en.web)}</div><div>${['tiktok', 'instagram', 'youtube'].filter(k => SOCIAL[k]).map(k => `<a href="${esc(SOCIAL[k])}" rel="me noopener" target="_blank">${{ tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' }[k]}</a>`).join(' · ')}${['tiktok', 'instagram', 'youtube'].some(k => SOCIAL[k]) ? ' · ' : ''}<a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/disclosure">Affiliate disclosure</a> · <a href="/terms">Terms</a></div></div></footer>
 </body></html>`;
 }
 
@@ -53,13 +55,31 @@ function card(p) {
   <div class="b"><span class="pill">${esc(CATS[p.category] || p.category || 'Find')}</span><h3>${esc(p.name)}</h3><div class="muted">${p.merchant ? 'at ' + esc(p.merchant) : ''}</div></div></a>`;
 }
 
+const guideCard = g => `<a class="card" href="/guides/${g.slug}"><div class="b"><span class="pill">${esc(CATS[g.category] || 'Guide')}</span><h3>${esc(g.title)}</h3><div class="muted">${esc(g.summary)}</div><div class="muted" style="margin-top:8px">${g.minutes} min read</div></div></a>`;
+
 export async function renderSite(path, query = {}) {
   const biz = await getSetting('business', {});
+  SOCIAL = await getSetting('social_profiles', {}) || {};
+  if (path === '/guides') return layout({ path, title: 'Guides', description: 'Plain-English explainers on gadgets, smart home and everyday tech.', body: `<div class="prose" style="max-width:none"><h1>Guides</h1><p class="muted">Plain-English explainers. No rankings, no paid placements.</p><div class="grid">${GUIDES.map(guideCard).join('')}</div></div>` });
+  const mg = path.match(/^\/guides\/([\w-]+)$/);
+  if (mg) {
+    const g = guideBySlug(mg[1]); if (!g) return null;
+    const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, datePublished: g.date, author: { '@type': 'Organization', name: 'Kuriofind' }, publisher: { '@type': 'Organization', name: 'Kuriofind' } };
+    return layout({ path, title: g.title, description: g.summary, body: `<article class="prose"><span class="pill">${esc(CATS[g.category] || 'Guide')}</span><h1>${esc(g.title)}</h1><p class="muted">By Kuriofind editorial · ${g.date} · ${g.minutes} min read</p>${g.body}<p class="disc" style="margin-top:28px">This guide is general information, not a review of a specific product. It contains no affiliate links.</p><p><a href="/guides">← All guides</a></p></article><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` });
+  }
+  if (path === '/about') return layout({ path, title: 'About', body: `<div class="prose"><h1>About Kuriofind</h1><p>Kuriofind is an independent product-discovery publisher. We explain useful gadgets, smart-home upgrades and everyday products in short videos and on this site.</p><p>We are funded by affiliate commissions: when you buy through some of our links, the merchant may pay us a commission at no extra cost to you. See our <a href="/disclosure">affiliate disclosure</a> and <a href="/guides/how-kuriofind-works">how Kuriofind works</a>.</p>${biz.legal_name ? `<p>Kuriofind is operated by ${esc(biz.legal_name)}${biz.country ? ', ' + esc(biz.country) : ''}.</p>` : ''}${biz.contact_email ? `<p>Contact: <a href="mailto:${esc(biz.contact_email)}">${esc(biz.contact_email)}</a></p>` : ''}</div>` });
+  if (path === '/links') {
+    const ps = await publicProducts();
+    return layout({ path, title: 'Links', body: `<div class="prose" style="max-width:520px;text-align:center"><img src="/brand/profile-1080.png" alt="" style="width:88px;border-radius:22px"><h1 style="margin:12px 0 4px">kurio<span style="color:var(--coral)">find</span></h1><p class="muted">${esc(BRAND.taglineEn)}</p>
+      ${ps.slice(0, 12).map(p => `<a class="btn" style="display:block;margin:10px 0" href="/go/${esc(p.link_slug)}?s=bio" rel="sponsored nofollow noopener">${esc(p.name)} ↗</a>`).join('')}
+      ${GUIDES.slice(0, 4).map(g => `<a class="btn ghost" style="display:block;margin:10px 0" href="/guides/${g.slug}">${esc(g.title)}</a>`).join('')}
+      <p class="disc" style="margin-top:18px">${esc(DISCLOSURE.en.web)}${ps.some(p => p.network_id === 'amazon_us') ? ' ' + esc(AMAZON_STATEMENT) : ''}</p></div>` });
+  }
   if (path === '/' || path === '/trending') {
     const ps = await publicProducts();
     return layout({ path, body: `<section class="hero"><h1>Curious finds, <span>worth discovering.</span></h1><p>Kuriofind spots useful gadgets, smart-home upgrades and everyday products that are getting attention — and explains what they actually do.</p></section>
       <div class="disc">${esc(DISCLOSURE.en.web)} ${ps.some(p => p.network_id === 'amazon_us') ? esc(AMAZON_STATEMENT) : ''}</div>
-      <h2>Trending finds</h2>${ps.length ? `<div class="grid">${ps.map(card).join('')}</div>` : '<p class="muted" style="margin:24px 0 80px">New finds are on the way.</p>'}` });
+      ${ps.length ? `<h2>Trending finds</h2><div class="grid">${ps.map(card).join('')}</div>` : ''}<h2>Latest guides</h2><div class="grid">${GUIDES.map(guideCard).join('')}</div>` });
   }
   if (path === '/collections') {
     const counts = await many(`SELECT category, count(*)::int n FROM products WHERE status IN ('approved','promoting','qualified') AND EXISTS (SELECT 1 FROM affiliate_links l WHERE l.product_id=products.id AND l.status='verified') GROUP BY 1`);
@@ -105,6 +125,6 @@ export async function renderSite(path, query = {}) {
 
 export async function sitemap() {
   const ps = await publicProducts();
-  const urls = ['/', '/trending', '/collections', '/disclosure', '/privacy', '/cookies', '/contact', ...Object.keys(CATS).map(c => `/collections/${c}`), ...ps.map(p => `/p/${p.slug}`)];
+  const urls = ['/', '/guides', ...GUIDES.map(g => `/guides/${g.slug}`), '/about', '/links', '/trending', '/collections', '/disclosure', '/privacy', '/cookies', '/contact', ...Object.keys(CATS).map(c => `/collections/${c}`), ...ps.map(p => `/p/${p.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${publicBaseUrl()}${u}</loc></url>`).join('')}</urlset>`;
 }
