@@ -82,7 +82,9 @@ export function computeScore(product, signals, net) {
   const by = s => signals.find(x => x && x.source === s);
   const wiki = by('wikipedia_pageviews'), hn = by('hackernews'), yt = by('youtube'), rd = by('reddit');
 
-  const growths = [wiki, yt, hn].filter(s => s && s.growth != null && Number.isFinite(s.growth));
+  // Ignore growth from tiny volumes (e.g. 2 → 4 stories) — it is noise, not a trend.
+  const MIN_VOL = { wikipedia_pageviews: 30, hackernews: 6, youtube: 10 };
+  const growths = [wiki, yt, hn].filter(s => s && s.growth != null && Number.isFinite(s.growth) && ((s.value || 0) + (s.baseline || 0)) >= (MIN_VOL[s.source] || 0) * (s.source === 'wikipedia_pageviews' ? 2 : 1));
   if (growths.length) {
     // Use a damped average; +100% growth → ~85 points; flat → 40; decline → lower.
     const g = growths.reduce((a, s) => a + Math.max(-1, Math.min(3, s.growth)), 0) / growths.length;

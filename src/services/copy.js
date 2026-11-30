@@ -45,11 +45,18 @@ export function templateConcepts(p, lang = 'en') {
     : { luxury_cinematic: `Quiet details. ${name}.`, tech_modern: `A gadget worth knowing: ${name}`, practical_demo: `Here's how ${name} works`, lifestyle: `The small upgrade: ${name}` };
   const cta = lang === 'he' ? 'פרטים ומחיר עדכני בקישור' : 'Details & current price at the link';
   const base = { style, hook: hooks[style], scenes: [{ type: 'hook', text: hooks[style] }, ...featureLines.map(t => ({ type: 'feature', text: t })), { type: 'cta', text: cta }], cta, facts_used: facts.map(f => f.text), generator: 'template' };
-  // Three angles, all built from the same verified facts.
-  const angles = lang === 'he'
-    ? [['feature_showcase', 'הצגת תכונות'], ['problem_solution', 'בעיה ופתרון'], ['quick_facts', '3 עובדות מהירות']]
-    : [['feature_showcase', 'Feature showcase'], ['problem_solution', 'Problem → solution'], ['quick_facts', '3 quick facts']];
-  return angles.map(([id, label], i) => ({ ...base, concept: id, label, scenes: i === 2 ? [{ type: 'hook', text: lang === 'he' ? `3 דברים על ${name}` : `3 things about ${name}` }, ...base.scenes.slice(1)] : base.scenes }));
+  // Three genuinely different angles, all built from the same verified facts. Problem hooks are questions, never claims.
+  const Q = {
+    en: { kitchen: 'Want an easier way to cook at home?', gadgets: 'Desk full of cables and chargers?', smart_home: 'Want your home to handle the small stuff?', travel: 'Packing always a puzzle?', beauty: 'Looking to simplify your routine?', accessories: 'Small upgrade, everyday use?', everyday: 'Little things that make a day easier?', lifestyle: 'Looking for a small everyday upgrade?' },
+    he: { kitchen: 'מחפשים דרך קלה יותר לבשל בבית?', gadgets: 'השולחן מלא כבלים ומטענים?', smart_home: 'רוצים שהבית יטפל בדברים הקטנים?', travel: 'האריזה תמיד מסובכת?', beauty: 'רוצים שגרה פשוטה יותר?', accessories: 'שדרוג קטן לשימוש יומיומי?', everyday: 'דברים קטנים שמקלים על היום?', lifestyle: 'מחפשים שדרוג יומיומי קטן?' },
+  };
+  const feats = featureLines.map(t => ({ type: 'feature', text: t }));
+  const ctaS = { type: 'cta', text: cta };
+  return [
+    { ...base, concept: 'feature_showcase', label: lang === 'he' ? 'הצגת תכונות' : 'Feature showcase', scenes: [{ type: 'hook', text: hooks[style] }, ...feats, ctaS] },
+    { ...base, concept: 'problem_solution', label: lang === 'he' ? 'שאלה ופתרון' : 'Question → answer', hook: Q[lang][p.category] || Q[lang].everyday, scenes: [{ type: 'hook', text: Q[lang][p.category] || Q[lang].everyday }, { type: 'hook', text: lang === 'he' ? `תכירו: ${name}` : `Meet: ${name}` }, ...feats.slice(0, 3), ctaS] },
+    { ...base, concept: 'quick_facts', label: lang === 'he' ? '3 עובדות מהירות' : '3 quick facts', hook: lang === 'he' ? `3 דברים על ${name}` : `3 things about ${name}`, scenes: [{ type: 'hook', text: lang === 'he' ? `3 דברים על ${name}` : `3 things about ${name}` }, ...feats.slice(0, 3), ctaS] },
+  ];
 }
 
 // LLM copy through Claude (user's own key). Strictly grounded in the fact sheet.

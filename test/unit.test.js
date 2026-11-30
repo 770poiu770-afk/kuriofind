@@ -36,6 +36,8 @@ test('viral score: evidence, confidence, never invents missing data', () => {
   assert.equal(r.components.uniqueness, undefined, 'no fabricated uniqueness');
   const declining = computeScore({}, [{ source: 'wikipedia_pageviews', value: 100, baseline: 400, growth: -0.75, evidence: {} }], null);
   assert.ok(declining.components.trend_growth < 40);
+  const tiny = computeScore({}, [{ source: 'hackernews', value: 0, baseline: 2.5, growth: -1, evidence: { points_30d: 0 } }], null);
+  assert.equal(tiny.components.trend_growth, undefined, 'tiny volumes are not a trend');
 });
 
 test('Hebrew command parsing covers all required commands', () => {

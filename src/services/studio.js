@@ -124,7 +124,7 @@ export async function renderVideo({ product, concept, lang, outBase }) {
   if (vo) args.push('-i', vo);
   // Subtle push-in per scene (motion), then crossfades.
   const zoom = style === 'luxury_cinematic' ? 0.0006 : 0.0012;
-  let fc = scenes.map((_, i) => `[${i}:v]scale=1188:2112,zoompan=z='min(zoom+${zoom},1.1)':d=${Math.round(per * 30)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p,setpts=PTS-STARTPTS[v${i}]`).join(';');
+  let fc = scenes.map((_, i) => `[${i}:v]scale=1188:2112,zoompan=z='min(zoom+${zoom},1.06)':d=${Math.round(per * 30)}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,format=yuv420p,setpts=PTS-STARTPTS[v${i}]`).join(';');
   let last = 'v0';
   for (let i = 1; i < scenes.length; i++) {
     const off = (i * per - i * xf).toFixed(2);
