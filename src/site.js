@@ -33,7 +33,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--slate);font-s
 table.cmp{width:100%;border-collapse:collapse;margin:20px 0}table.cmp td,table.cmp th{border-bottom:1px solid var(--line);padding:10px;text-align:start}
 video{width:100%;max-width:360px;border-radius:16px;border:1px solid var(--line)}
 </style></head><body>
-<header><div class="wrap"><a class="logo" href="/"><img src="/brand/favicon-64.png" alt="">kurio<b>find</b></a>
+<header><div class="wrap"><a class="logo" href="/"><img src="/brand/favicon-64.png" alt=""><span>kurio<b>find</b></span></a>
 <nav><a href="/trending">Trending</a><a href="/collections">Collections</a><a href="/disclosure">Disclosure</a><a href="/contact">Contact</a></nav></div></header>
 <main class="wrap">${body}</main>
 <footer><div class="wrap"><div>© ${new Date().getFullYear()} Kuriofind. ${esc(DISCLOSURE.en.web)}</div><div><a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/disclosure">Affiliate disclosure</a> · <a href="/terms">Terms</a></div></div></footer>

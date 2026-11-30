@@ -55,7 +55,7 @@ async function boot() {
   renderShell(); route();
 }
 function renderShell() {
-  $('#root').innerHTML = `<div class="shell"><aside id="side"><div class="brand"><img src="/brand/favicon-64.png" alt="">kurio<b>find</b></div>
+  $('#root').innerHTML = `<div class="shell"><aside id="side"><div class="brand"><img src="/brand/favicon-64.png" alt=""><span>kurio<b>find</b></span></div>
     <nav class="nav">${SECTIONS.map(s => `<a href="#${s}" data-s="${s}"><span class="ic">${ICONS[s]}</span>${t(s)}</a>`).join('')}</nav>
     <div style="padding:14px 10px" class="row"><button class="btn ghost sm" id="langBtn">${LANG === 'he' ? 'English' : 'עברית'}</button><button class="btn ghost sm" id="outBtn">${t('logout')}</button></div></aside>
     <main><div id="stopbar"></div><div class="top"><button class="btn ghost sm menu-btn" id="menuBtn">☰</button><h1 id="title"></h1><div class="sp"></div><button class="btn red" id="stopBtn">⛔ ${t('stop')}</button></div><div id="view"></div></main></div>`;
@@ -87,7 +87,7 @@ function route() {
 async function renderLogin() {
   const s = await fetch('/api/session').then(r => r.json());
   document.documentElement.dir = 'rtl';
-  $('#root').innerHTML = `<div class="card login"><div class="brand"><img src="/brand/favicon-64.png" alt="">kurio<b>find</b></div>
+  $('#root').innerHTML = `<div class="card login"><div class="brand"><img src="/brand/favicon-64.png" alt=""><span>kurio<b>find</b></span></div>
     <p class="muted" style="text-align:center">${s.needsSetup ? 'הגדרה ראשונית: צור את משתמש המנהל שלך.' : 'התחבר למרכז השליטה'}</p>
     <form id="lf"><label>אימייל</label><input name="email" type="email" required autocomplete="username"><label>סיסמה ${s.needsSetup ? '(לפחות 12 תווים)' : ''}</label><input name="password" type="password" required autocomplete="${s.needsSetup ? 'new-password' : 'current-password'}">
     <div style="margin-top:16px"><button class="btn" style="width:100%">${s.needsSetup ? 'צור משתמש והתחבר' : 'התחבר'}</button></div></form></div>`;
