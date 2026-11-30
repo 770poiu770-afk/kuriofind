@@ -10,6 +10,12 @@ const NETWORK_PATTERNS = {
   cj: { hosts: [/(^|\.)(anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|qksrv\.net)$/] },
   impact: { hosts: [/\.(sjv\.io|pxf\.io|ojrq\.net|evyy\.net|9zpg\.net|xpgm\.net|ztk5\.net|vxv4\.net|mvyi\.net|r2fb\.net|kxqn\.net|i\d+\.net)$/, /./], weak: true },
   aliexpress: { hosts: [/^s\.click\.aliexpress\.com$/, /(^|\.)aliexpress\.(com|us)$/], needsAff: true },
+  ebay: { hosts: [/(^|\.)ebay\.(com|co\.uk|de|fr|it|es|ca|com\.au|at|ch|ie|nl|be|pl)$/, /^ebay\.us$/] },
+  clickbank: { hosts: [/(^|\.)hop\.clickbank\.net$/] },
+  rakuten: { hosts: [/^click\.linksynergy\.com$/] },
+  flexoffers: { hosts: [/(^|\.)flexlinkspro\.com$/, /(^|\.)flexlinks\.com$/] },
+  admitad: { hosts: [/(^|\.)admitad\.com$/, /(^|\.)ad\.admitad\.com$/, /(^|\.)alitems\.(com|site)$/, /(^|\.)aliclick\.pro$/, /(^|\.)fas\.st$/] },
+  partnerstack: { hosts: [/./], weak: true },
   direct: { hosts: [/./], weak: true },
 };
 
@@ -35,6 +41,11 @@ export function structuralCheck(url, networkId, network = {}) {
     if (!network.publisher_id) problems.push('לא הוגדר Publisher ID של Awin');
     if (!aff) problems.push('חסר awinaffid');
     else if (network.publisher_id && aff !== String(network.publisher_id)) problems.push('awinaffid לא תואם למזהה המפרסם שלך');
+  }
+  if (networkId === 'ebay' && /ebay\./.test(u.hostname) && u.hostname !== 'ebay.us') {
+    const camp = u.searchParams.get('campid');
+    if (!camp) problems.push('קישור eBay בלי campid — זה לא קישור שותפים');
+    else if (network.publisher_id && camp !== String(network.publisher_id)) problems.push('ה-campid בקישור שונה מה-Campaign ID שלך');
   }
   if (networkId === 'aliexpress' && u.hostname !== 's.click.aliexpress.com' && /aliexpress\.(com|us)$/.test(u.hostname) && !u.searchParams.get('aff_fcid') && !u.searchParams.get('aff_platform')) {
     problems.push('קישור AliExpress רגיל ללא פרמטרי שותפים — יש להשתמש בקישור מ-Portals (s.click.aliexpress.com)');

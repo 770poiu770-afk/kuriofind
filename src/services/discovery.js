@@ -117,7 +117,9 @@ export function computeScore(product, signals, net) {
   const score = wSum ? present.reduce((a, k) => a + c[k] * WEIGHTS[k], 0) / wSum : null;
   const independentSources = [wiki, hn, yt, rd].filter(Boolean).length;
   const confidence = Math.round(100 * wSum * Math.min(1, 0.4 + 0.2 * independentSources));
-  return { score: score == null ? null : Math.round(score), confidence, components: c, evidence: ev, coverage: Math.round(wSum * 100), sources: independentSources };
+  // Without at least one real trend/demand source there is no 'viral' score — only partial attributes.
+  const viral = independentSources > 0 && score != null ? Math.round(score) : null;
+  return { score: viral, confidence: viral == null ? 0 : confidence, components: c, evidence: ev, coverage: Math.round(wSum * 100), sources: independentSources };
 }
 
 export async function collectSignals(term, article) {

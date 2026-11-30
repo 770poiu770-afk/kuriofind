@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { CATALOG } from './networks/catalog.js';
 
 const { Pool } = pg;
 // Numeric/bigint come back as strings by default; parse them for convenience.
@@ -160,6 +161,13 @@ const MIGRATIONS = [
   `ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS activated_at timestamptz;
    ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS evidence text;
    ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS applied_at timestamptz;`,
+  // 3 — multi-network product data + opportunity engine
+  `ALTER TABLE products ADD COLUMN IF NOT EXISTS opportunity_score numeric;
+   ALTER TABLE products ADD COLUMN IF NOT EXISTS opportunity jsonb DEFAULT '{}';
+   ALTER TABLE products ADD COLUMN IF NOT EXISTS merchant_data jsonb DEFAULT '{}';
+   ALTER TABLE products ADD COLUMN IF NOT EXISTS external_id text;
+   CREATE INDEX IF NOT EXISTS products_ext ON products(network_id, external_id);
+   ALTER TABLE affiliate_links ADD COLUMN IF NOT EXISTS program_ref text;`,
 ];
 
 export async function migrate() {
@@ -182,16 +190,8 @@ export async function migrate() {
 // Seed the affiliate network registry with researched facts. Status always starts as not_applied:
 // nothing is claimed as connected until approval is verified by the user / API.
 async function seed() {
-  const nets = [
-    ['amazon_us', 'Amazon Associates (US)', 'retailer'],
-    ['awin', 'Awin', 'network'],
-    ['impact', 'impact.com', 'network'],
-    ['cj', 'CJ Affiliate', 'network'],
-    ['aliexpress', 'AliExpress Portals', 'retailer'],
-    ['direct', 'Direct merchant programs', 'direct'],
-  ];
-  for (const [id, name, kind] of nets) {
-    await q('INSERT INTO affiliate_networks(id,name,kind) VALUES ($1,$2,$3) ON CONFLICT (id) DO NOTHING', [id, name, kind]);
+  for (const n of CATALOG) {
+    await q('INSERT INTO affiliate_networks(id,name,kind) VALUES ($1,$2,$3) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, kind=EXCLUDED.kind', [n.id, n.name, n.kind]);
   }
   for (const p of ['tiktok', 'instagram', 'youtube']) {
     await q('INSERT INTO social_accounts(platform, handle) VALUES ($1,$2) ON CONFLICT (platform) DO NOTHING', [p, 'kuriofind']);

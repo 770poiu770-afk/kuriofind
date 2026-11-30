@@ -4,11 +4,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 let LANG = localStorage.getItem('kf_lang') || 'he';
 
 const T = {
-  he: { overview: 'סקירה', command: 'מרכז פיקוד AI', finder: 'מאתר מוצרים ויראליים', products: 'מאגר מוצרים', networks: 'רשתות שותפים', links: 'קישורי אפיליאייט', studio: 'סטודיו קריאייטיב AI', videos: 'ספריית וידאו', images: 'ספריית תמונות', social: 'חשבונות רשתות', calendar: 'לוח פרסומים', campaigns: 'מנהל קמפיינים', analytics: 'אנליטיקה', earnings: 'הכנסות', payouts: 'תשלומים', rules: 'כללי אוטומציה', agents: 'פעילות סוכנים', settings: 'הגדרות', security: 'אבטחה', stop: 'עצירת חירום', resume: 'הפעל מחדש', stopped: 'עצירת חירום פעילה — שום פרסום או סוכן לא רץ.', logout: 'התנתק', save: 'שמור', cancel: 'ביטול', loading: 'טוען…' },
-  en: { overview: 'Overview', command: 'AI Command Center', finder: 'Viral Product Finder', products: 'Product Database', networks: 'Affiliate Networks', links: 'Affiliate Links', studio: 'AI Creative Studio', videos: 'Video Library', images: 'Image Library', social: 'Social Accounts', calendar: 'Publishing Calendar', campaigns: 'Campaign Manager', analytics: 'Analytics', earnings: 'Earnings', payouts: 'Payouts', rules: 'Automation Rules', agents: 'Agent Activity', settings: 'Settings', security: 'Security', stop: 'Emergency STOP', resume: 'Resume', stopped: 'Emergency stop active — no publishing or agents are running.', logout: 'Log out', save: 'Save', cancel: 'Cancel', loading: 'Loading…' },
+  he: { overview: 'סקירה', command: 'מרכז פיקוד AI', opportunities: 'הזדמנויות', finder: 'מאתר מוצרים ויראליים', products: 'מאגר מוצרים', networks: 'רשתות שותפים', links: 'קישורי אפיליאייט', studio: 'סטודיו קריאייטיב AI', videos: 'ספריית וידאו', images: 'ספריית תמונות', social: 'חשבונות רשתות', calendar: 'לוח פרסומים', campaigns: 'מנהל קמפיינים', analytics: 'אנליטיקה', earnings: 'הכנסות', payouts: 'תשלומים', rules: 'כללי אוטומציה', agents: 'פעילות סוכנים', settings: 'הגדרות', security: 'אבטחה', stop: 'עצירת חירום', resume: 'הפעל מחדש', stopped: 'עצירת חירום פעילה — שום פרסום או סוכן לא רץ.', logout: 'התנתק', save: 'שמור', cancel: 'ביטול', loading: 'טוען…' },
+  en: { overview: 'Overview', command: 'AI Command Center', opportunities: 'Opportunities', finder: 'Viral Product Finder', products: 'Product Database', networks: 'Affiliate Networks', links: 'Affiliate Links', studio: 'AI Creative Studio', videos: 'Video Library', images: 'Image Library', social: 'Social Accounts', calendar: 'Publishing Calendar', campaigns: 'Campaign Manager', analytics: 'Analytics', earnings: 'Earnings', payouts: 'Payouts', rules: 'Automation Rules', agents: 'Agent Activity', settings: 'Settings', security: 'Security', stop: 'Emergency STOP', resume: 'Resume', stopped: 'Emergency stop active — no publishing or agents are running.', logout: 'Log out', save: 'Save', cancel: 'Cancel', loading: 'Loading…' },
 };
 const t = k => T[LANG][k] || T.he[k] || k;
-const ICONS = { overview: '◎', command: '✦', finder: '⌕', products: '▤', networks: '⛓', links: '🔗', studio: '🎬', videos: '▶', images: '🖼', social: '◉', calendar: '🗓', campaigns: '🚀', analytics: '📈', earnings: '₪', payouts: '💳', rules: '⚙', agents: '🤖', settings: '☰', security: '🛡' };
+const ICONS = { overview: '◎', command: '✦', opportunities: '◆', finder: '⌕', products: '▤', networks: '⛓', links: '🔗', studio: '🎬', videos: '▶', images: '🖼', social: '◉', calendar: '🗓', campaigns: '🚀', analytics: '📈', earnings: '₪', payouts: '💳', rules: '⚙', agents: '🤖', settings: '☰', security: '🛡' };
 const SECTIONS = Object.keys(ICONS);
 const ST = { verified: 'עובד ומאומת', connected_untested: 'מחובר, לא נבדק', awaiting_approval: 'ממתין לאישור חיצוני', requires_action: 'דורש פעולה שלך', unavailable: 'לא זמין', candidate: 'מועמד', qualified: 'מוכשר', approved: 'מאושר', promoting: 'בקידום', paused: 'מושהה', rejected: 'נדחה', unavailable_p: 'לא זמין', unverified: 'לא מאומת', invalid: 'לא תקין', scheduled: 'מתוזמן', needs_confirmation: 'ממתין לאישורך', publishing: 'מתפרסם', published: 'פורסם', published_private: 'פורסם כפרטי', failed: 'נכשל', cancelled: 'בוטל', manual_pending: 'להעלאה ידנית', pending: 'ממתין', paid: 'שולם', passed: 'עבר QA', blocked: 'נחסם ב-QA', not_connected: 'לא מחובר', connected: 'מחובר', token_expired: 'פג תוקף', error: 'שגיאה', not_applied: 'לא נרשם', applied: 'נשלחה בקשה', pending_approval: 'ממתין לאישור', active_under_review: 'פעיל — בבדיקה סופית', suspended: 'מושעה', draft: 'טיוטה', awaiting: 'ממתין לאישור', running: 'רץ', 'n/a': '—' };
 const badge = s => `<span class="b ${esc(s)}">${esc(LANG === 'he' ? (ST[s] || s) : s)}</span>`;
@@ -152,17 +152,44 @@ const VIEWS = {
   },
 
   async networks() {
-    const ns = await api('/networks');
-    $('#view').innerHTML = `<div class="card small" style="margin-bottom:14px">המערכת תומכת בכמה רשתות במקביל: לכל מוצר יכולים להיות קישורים מכמה רשתות, וכל קישור נבדק מול החשבון שלו. רשת נחשבת "פעילה" רק אחרי שהזנת את המזהה האמיתי מהחשבון ותיעדת איך האישור התקבל. מזהים זמניים או מזהי דמה נחסמים.</div>
-    <div class="grid g2">${ns.map(n => `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(n.name)}</h3>${badge(n.status)}</div>
-      <div class="small" style="margin:10px 0">${NET_GUIDE[n.id] || ''}</div>
-      ${n.applied_at ? `<div class="small muted">נשלחה בקשה: ${date(n.applied_at)}</div>` : ''}${n.activated_at ? `<div class="small muted">הופעל: ${date(n.activated_at)} · ${esc(n.evidence || '')}</div>` : ''}
-      <form data-net="${n.id}"><label>סטטוס בחשבון שלך</label><select name="status">${['not_applied', 'applied', 'pending_approval', 'active_under_review', 'approved', 'rejected', 'suspended'].map(s => `<option value="${s}" ${n.status === s ? 'selected' : ''}>${ST[s] || s}</option>`).join('')}</select>
-      <div class="row"><div class="grow"><label>Tracking ID ${n.id === 'amazon_us' ? '(למשל name-20)' : n.id === 'aliexpress' ? '(מ-Portals → Account → Tracking ID)' : ''}</label><input name="tracking_tag" dir="ltr" value="${esc(n.tracking_tag || '')}"></div>
-      <div class="grow"><label>Publisher / Account ID</label><input name="publisher_id" dir="ltr" value="${esc(n.publisher_id || '')}"></div></div>
-      <label>איך אומת (חובה כשמסמנים "פעיל")</label><input name="evidence" placeholder="למשל: מייל אישור מ-AliExpress Portals מ-01.12.2026" value="">
-      <label>הערות</label><input name="notes" value="${esc(n.notes || '')}"><div style="margin-top:10px"><button class="btn sm">${t('save')}</button></div></form></div>`).join('')}</div>`;
+    const cat = await api('/catalog');
+    const LV = { official: ['verified', 'רשמי'], third_party: ['pending', 'מקור צד ג\''], unverified: ['requires_action', 'לא אומת'] };
+    const lv = l => `<span class="b ${LV[l][0]}">${LV[l][1]}</span>`;
+    const src = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" class="small">מקור</a>` : '';
+    $('#view').innerHTML = `<div class="card"><h3>סדר הרשמה מומלץ</h3><div class="muted small" style="margin-bottom:8px">מחושב לפי: זכאות מישראל (רמת אימות), התאמה לגאדג'טים ולוידאו קצר, קלות אישור, ויצירת קישורים אוטומטית. זו הערכה, לא הבטחת קבלה.</div>
+      <table>${cat.plan.map((p, i) => `<tr><td><b>${i + 1}. ${esc(p.name)}</b></td><td class="score">${p.score}</td><td class="small muted">${esc(p.why[0])}</td><td>${badge((cat.networks.find(n => n.id === p.id)?.account?.status) || 'not_applied')}</td></tr>`).join('')}</table>
+      <div class="small muted" style="margin-top:8px">רשתות נוספות לבדיקה בהמשך: ${cat.to_investigate.map(esc).join(' · ')}</div></div>
+      <div class="card small" style="margin:14px 0">המערכת תומכת בכל הרשתות במקביל: לכל מוצר קישורים מכמה רשתות, כל קישור נבדק מול החשבון שלו, ורשת נחשבת "פעילה" רק עם מזהה אמיתי ותיעוד אישור.</div>
+      <div class="grid g2">${cat.networks.map(n => { const a = n.account || {}; return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(n.name)}</h3>${badge(a.status || 'not_applied')}</div>
+        <div class="small muted" style="margin:6px 0">${esc(n.fit.note)}</div>
+        <table class="small"><tr><th>ישראל</th><td>${lv(n.israel.level)} ${esc(n.israel.note)}</td></tr>
+        <tr><th>דרישות</th><td>${lv(n.requirements.level)} ${esc(n.requirements.text)}${src(n.requirements.source)}</td></tr>
+        <tr><th>תשלום</th><td>${lv(n.payment.level)} ${n.payment.methods.map(esc).join(' · ')}<br>סף: ${esc(n.payment.threshold)} · ${esc(n.payment.schedule)}${n.payment.fee ? ' · ' + esc(n.payment.fee) : ''}${src(n.payment.source)}</td></tr>
+        <tr><th>עמלות</th><td>${lv(n.commission.level)} ${esc(n.commission.text)}${src(n.commission.source)}</td></tr>
+        <tr><th>עוגייה</th><td>${lv(n.cookie.level)} ${esc(n.cookie.text)}</td></tr>
+        <tr><th>API קישורים</th><td>${{ official_api: '✅ API רשמי', documented_format: 'פורמט מתועד', gated_api: '🔒 API אחרי סף מכירות', dashboard_only: 'ידני מהדשבורד' }[n.api.link_generation] || n.api.link_generation}${n.api.adapter ? ' · <b>מחובר במערכת</b>' : ''} <span class="muted">${esc(n.api.note)}</span></td></tr></table>
+        ${n.signup_url ? `<div style="margin:8px 0"><a class="btn ghost sm" href="${esc(n.signup_url)}" target="_blank" rel="noopener">אתר ההרשמה הרשמי ↗</a>${n.api.adapter ? ` <button class="btn ghost sm" data-test="${n.id}">בדוק חיבור API</button>` : ''}</div>` : ''}
+        ${a.applied_at ? `<div class="small muted">נשלחה בקשה: ${date(a.applied_at)}</div>` : ''}${a.activated_at ? `<div class="small muted">הופעל: ${date(a.activated_at)} · ${esc(a.evidence || '')}</div>` : ''}
+        <details><summary class="small">עדכון סטטוס החשבון שלי</summary><form data-net="${n.id}"><label>סטטוס</label><select name="status">${['not_applied', 'applied', 'pending_approval', 'active_under_review', 'approved', 'rejected', 'suspended'].map(s => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${ST[s] || s}</option>`).join('')}</select>
+        <div class="row"><div class="grow"><label>Tracking ID</label><input name="tracking_tag" dir="ltr" value="${esc(a.tracking_tag || '')}"></div><div class="grow"><label>Publisher / Campaign ID</label><input name="publisher_id" dir="ltr" value="${esc(a.publisher_id || '')}"></div></div>
+        <label>איך אומת (חובה כשמסמנים "פעיל")</label><input name="evidence" placeholder="למשל: מייל אישור מתאריך…"><label>הערות</label><input name="notes" value="${esc(a.notes || '')}"><div style="margin-top:10px"><button class="btn sm">${t('save')}</button></div></form></details></div>`; }).join('')}</div>`;
     document.querySelectorAll('[data-net]').forEach(f => f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (!d.evidence) delete d.evidence; act(e.submitter, () => api('/networks/' + f.dataset.net, { method: 'PATCH', body: d }), 'נשמר').then(r => r && route()); });
+    document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => act(b, () => api(`/adapters/${b.dataset.test}/test`, { body: {} }), r => r.ok ? 'חיבור API תקין ✓' : r.ok === null ? r.note : 'נכשל: ' + r.error));
+  },
+
+  async opportunities() {
+    const rows = await api('/opportunities');
+    const COMPO = { expected_commission: 'עמלה צפויה', demand: 'ביקוש', conversion: 'המרה', merchant: 'מוניטין', shipping: 'משלוח', audience: 'קהל/מדינות', tracking: 'מעקב' };
+    $('#view').innerHTML = `<div class="card"><h3>ייבוא מוצר בקליק</h3><form id="imf" class="row"><input name="url" class="grow" dir="ltr" placeholder="https://www.aliexpress.com/item/… · https://www.ebay.com/itm/… · כל קישור מוצר"><select name="category" style="width:auto">${['gadgets', 'smart_home', 'kitchen', 'beauty', 'travel', 'accessories', 'everyday', 'lifestyle', 'home_improvement'].map(c => `<option>${c}</option>`).join('')}</select><button class="btn coral">ייבא</button></form>
+      <details class="small"><summary>ב-Awin / impact.com</summary><div class="row"><input form="imf" name="network_id" placeholder="awin / impact" style="width:140px"><input form="imf" name="advertiserId" placeholder="Awin Advertiser ID"><input form="imf" name="programId" placeholder="impact Program ID"></div></details>
+      <div class="muted small" style="margin-top:6px">המערכת שולפת נתוני מוצר רשמיים מה-API של הרשת (מחיר, עמלה, דירוג מוכר, משלוח, תמונות), מייצרת את קישור השותפים שלך דרך ה-API, בודקת אותו, ושומרת. אם רשת לא מאפשרת — תקבל הוראה מה להזין ידנית.</div><div id="imo"></div></div>
+      <div class="grid g2" style="margin-top:16px">${rows.map(r => `<div class="card"><div class="row"><b class="grow">${esc(r.name)}</b><span class="score">${r.score ?? '—'}</span></div>
+        <div class="muted small">${esc(r.network || 'ללא רשת')} ${r.network_status ? badge(r.network_status) : ''} · כיסוי נתונים ${r.confidence}%${r.expected_commission_per_sale != null ? ` · <b>$${r.expected_commission_per_sale.toFixed(2)}</b> למכירה` : ''}</div>
+        ${Object.entries(r.components).map(([k, v]) => `<div class="row small" style="margin-top:6px"><span style="width:90px">${COMPO[k]}</span><div class="bar grow"><i style="width:${v}%"></i></div><b style="width:30px">${Math.round(v)}</b></div>`).join('')}
+        <ul class="small" style="margin:8px 0;padding-inline-start:18px">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${r.missing.length ? `<div class="small" style="color:var(--amber)">חסר: ${r.missing.map(esc).join(', ')}</div>` : ''}
+        <a class="btn ghost sm" href="#products?open=${r.id}">פתח מוצר</a></div>`).join('') || '<div class="muted">אין עדיין מוצרים ספציפיים. ייבא מוצר מקישור.</div>'}</div>`;
+    $('#imf').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); for (const k of ['network_id', 'advertiserId', 'programId']) if (!d[k]) delete d[k];
+      act(e.submitter, async () => { const r = await api('/import', { body: d }); $('#imo').innerHTML = `<ul class="steps">${r.steps.map(s => `<li>${s.ok ? '✅' : '❌'} ${esc({ product_data: 'נתוני מוצר מה-API', stored: 'נשמר במאגר', link_generated: 'יצירת קישור שותפים', link_verified: 'אימות קישור', opportunity_scored: 'ציון הזדמנות' }[s.step] || s.step)}${s.status ? ' — ' + esc(ST[s.status] || s.status) : ''}${s.error ? ' — ' + esc(s.error) : ''}${(s.problems || []).length ? ' — ' + s.problems.map(esc).join('; ') : ''}${s.needs_setup ? ' <a href="#security">הגדר →</a>' : ''}</li>`).join('')}</ul><a class="btn sm" href="#products?open=${r.productId}">פתח את המוצר</a>`; return r; }); };
   },
 
   async links() {
@@ -363,6 +390,8 @@ async function productDetail(id) {
 }
 
 const SECRET_HELP = {
+  aliexpress_api: 'AliExpress Portals → Account → API: App Key + App Secret (נדרש ליצירת קישורים ונתוני מוצר אוטומטיים)',
+  ebay_api: 'developer.ebay.com → Application Keys (Production) + EPN Campaign ID',
   anthropic_api_key: 'Claude — קופי מתקדם והבנת פקודות חופשיות. console.anthropic.com → API Keys',
   openai_api_key: 'קריינות AI (TTS). platform.openai.com → API keys',
   youtube_api_key: 'מחקר מגמות ב-YouTube. Google Cloud → APIs & Services → Credentials → API key (הפעל YouTube Data API v3)',
@@ -377,7 +406,7 @@ const SECRET_HELP = {
 function secretForm(name) {
   const isJson = /_app$|_api$/.test(name);
   const m = modal(`<h3>הזנת סוד: <span class="code">${name}</span></h3><div class="small muted">${esc(SECRET_HELP[name] || '')}</div><div class="small" style="margin:8px 0">הערך מוצפן בשרת ולא יוצג שוב. לעולם לא נרשם ביומנים.</div>
-    ${isJson ? `<div class="grid g2" style="gap:0 12px">${(name === 'impact_api' ? ['account_sid', 'auth_token'] : /_api$/.test(name) ? ['publisher_id', 'token'] : ['client_id', 'client_secret']).map(k => `<div><label>${k}</label><input data-k="${k}" type="${/secret|token/.test(k) ? 'password' : 'text'}" dir="ltr" autocomplete="off"></div>`).join('')}</div>` : `<input id="v" type="password" dir="ltr" autocomplete="off">`}
+    ${isJson ? `<div class="grid g2" style="gap:0 12px">${(name === 'impact_api' ? ['account_sid', 'auth_token'] : name === 'aliexpress_api' ? ['app_key', 'app_secret'] : name === 'ebay_api' ? ['client_id', 'client_secret', 'campaign_id'] : /_api$/.test(name) ? ['publisher_id', 'token'] : ['client_id', 'client_secret']).map(k => `<div><label>${k}</label><input data-k="${k}" type="${/secret|token/.test(k) ? 'password' : 'text'}" dir="ltr" autocomplete="off"></div>`).join('')}</div>` : `<input id="v" type="password" dir="ltr" autocomplete="off">`}
     ${/_app$/.test(name) ? `<div class="small" style="margin-top:8px">Redirect URI להגדרה באפליקציה: <span class="code">${location.origin}/oauth/${name.replace('_app', '')}/callback</span></div>` : ''}
     <div class="row" style="margin-top:14px"><button class="btn" id="ok">${t('save')}</button><button class="btn ghost" id="cx">${t('cancel')}</button></div>`);
   $('#cx', m).onclick = m.close;

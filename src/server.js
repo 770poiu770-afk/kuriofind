@@ -16,6 +16,9 @@ import { runCampaign, approveCampaign, performance, applyRules } from './service
 import { summary, syncAll, importCsv } from './services/earnings.js';
 import { execute, AGENTS } from './services/manager.js';
 import { integrationReport } from './services/status.js';
+import { CATALOG, TO_INVESTIGATE, registrationPlan } from './networks/catalog.js';
+import { importFromUrl, rankOpportunities, scoreOpportunity } from './services/opportunities.js';
+import { testAdapter } from './networks/adapters.js';
 import { startScheduler } from './scheduler.js';
 
 const app = new Hono();
@@ -134,6 +137,11 @@ const ID_RULES = {
   awin: { field: 'publisher_id', re: /^\d{3,10}$/, msg: 'Publisher ID של Awin הוא מספר' },
   cj: { field: 'publisher_id', re: /^\d{5,10}$/, msg: 'מזהה CJ (PID / Website ID) הוא מספר' },
   impact: { field: 'publisher_id', re: /^[A-Za-z0-9-]{4,40}$/, msg: 'הזן את ה-Account SID / Partner ID מ-impact.com' },
+  ebay: { field: 'publisher_id', re: /^\d{10}$/, msg: 'EPN Campaign ID הוא מספר בן 10 ספרות' },
+  admitad: { field: 'publisher_id', re: /^\d{3,12}$/, msg: 'הזן את ה-Ad space ID מ-Admitad' },
+  clickbank: { field: 'publisher_id', re: /^[A-Za-z0-9]{5,10}$/, msg: 'ה-Account nickname של ClickBank' },
+  rakuten: { field: 'publisher_id', re: /^[A-Za-z0-9*/_-]{6,40}$/, msg: 'הזן את ה-Publisher ID / SID מ-Rakuten' },
+  flexoffers: { field: 'publisher_id', re: /^\d{4,12}$/, msg: 'הזן את ה-Publisher ID מ-FlexOffers' },
 };
 const PLACEHOLDER = /(test|example|placeholder|dummy|fake|xxx|demo|your[-_ ]?id|changeme|1234)/i;
 api.patch('/networks/:id', wrap(async c => {
@@ -157,6 +165,13 @@ api.get('/links', wrap(() => many(`SELECT l.*, p.name product_name, (SELECT coun
 api.post('/links', wrap(async c => addLink(await body(c))));
 api.post('/links/:id/check', wrap(async c => checkLink(+c.req.param('id'))));
 api.post('/links/:id/confirm', wrap(async c => { await confirmLinkManually(+c.req.param('id'), (await body(c)).note); return { ok: true }; }));
+
+// Multi-network catalog, opportunities, one-click import
+api.get('/catalog', wrap(async () => { const db = Object.fromEntries((await many('SELECT * FROM affiliate_networks')).map(n => [n.id, n])); return { networks: CATALOG.map(n => ({ ...n, account: db[n.id] || null })), plan: registrationPlan(), to_investigate: TO_INVESTIGATE }; }));
+api.post('/import', wrap(async c => { const b = await body(c); if (!/^https:\/\//.test(b.url || '')) throw new Error('הדבק קישור https למוצר'); return importFromUrl(b); }));
+api.get('/opportunities', wrap(() => rankOpportunities({ limit: 100 })));
+api.post('/products/:id/opportunity', wrap(async c => scoreOpportunity(+c.req.param('id'))));
+api.post('/adapters/:id/test', wrap(async c => testAdapter(c.req.param('id'))));
 
 // Creatives
 api.get('/creatives', wrap(async c => many(`SELECT cr.*, p.name product_name FROM creatives cr LEFT JOIN products p ON p.id=cr.product_id WHERE ($1::text IS NULL OR cr.kind=$1) ORDER BY cr.id DESC LIMIT 300`, [c.req.query('kind') || null])));
@@ -208,7 +223,7 @@ api.post('/notifications/read', wrap(async () => { await q('UPDATE notifications
 api.get('/settings', wrap(async () => Object.fromEntries((await many('SELECT key,value FROM settings')).map(r => [r.key, r.value]))));
 const EDITABLE_SETTINGS = ['limits', 'require_user_approval_before_publish', 'language', 'discovery', 'business', 'youtube_api_audited', 'tiktok_api_audited'];
 api.put('/settings/:key', wrap(async c => { const k = c.req.param('key'); if (!EDITABLE_SETTINGS.includes(k)) throw new Error('הגדרה לא ניתנת לעריכה'); await setSetting(k, (await body(c)).value); await log('security', 'setting_changed', `הגדרה שונתה: ${k}`, {}, 'audit'); return { ok: true }; }));
-const SECRET_NAMES = ['anthropic_api_key', 'openai_api_key', 'youtube_api_key', 'reddit_app', 'youtube_app', 'instagram_app', 'tiktok_app', 'awin_api', 'impact_api', 'cj_api'];
+const SECRET_NAMES = ['aliexpress_api', 'ebay_api', 'anthropic_api_key', 'openai_api_key', 'youtube_api_key', 'reddit_app', 'youtube_app', 'instagram_app', 'tiktok_app', 'awin_api', 'impact_api', 'cj_api'];
 api.get('/secrets', wrap(async () => { const have = await many('SELECT name, updated_at FROM secrets'); return SECRET_NAMES.map(n => ({ name: n, set: have.some(h => h.name === n), updated_at: have.find(h => h.name === n)?.updated_at || null })); }));
 api.put('/secrets/:name', wrap(async c => { const n = c.req.param('name'); if (!SECRET_NAMES.includes(n)) throw new Error('שם סוד לא מוכר'); const v = (await body(c)).value; if (!v) throw new Error('ערך ריק'); await setSecret(n, typeof v === 'string' ? v.trim() : JSON.stringify(v)); return { ok: true }; }));
 api.delete('/secrets/:name', wrap(async c => { await deleteSecret(c.req.param('name')); return { ok: true }; }));
