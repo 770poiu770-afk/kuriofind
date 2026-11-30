@@ -13,6 +13,8 @@ const NETWORK_PATTERNS = {
   direct: { hosts: [/./], weak: true },
 };
 
+export const ACTIVE_NETWORK = ['approved', 'active_under_review'];
+
 // Pure structural check (unit-tested). Returns {ok, problems[]}.
 export function structuralCheck(url, networkId, network = {}) {
   const problems = [];
@@ -24,11 +26,13 @@ export function structuralCheck(url, networkId, network = {}) {
   else if (!pat.hosts.some(h => h.test(u.hostname))) problems.push(`הדומיין ${u.hostname} לא תואם לרשת ${networkId}`);
   if (networkId === 'amazon_us' && !/^amzn\./.test(u.hostname)) {
     const tag = u.searchParams.get('tag');
+    if (!network.tracking_tag) problems.push('לא הוגדר Tracking ID של אמזון בעמוד רשתות שותפים — אי אפשר לאמת שהקישור שלך');
     if (!tag) problems.push('חסר פרמטר tag של אמזון — זה לא קישור אפיליאייט');
     else if (network.tracking_tag && tag !== network.tracking_tag) problems.push(`ה-tag בקישור (${tag}) שונה מה-Tracking ID המאושר שלך (${network.tracking_tag})`);
   }
   if (networkId === 'awin' && /awin1\.com$/.test(u.hostname)) {
     const aff = u.searchParams.get('awinaffid');
+    if (!network.publisher_id) problems.push('לא הוגדר Publisher ID של Awin');
     if (!aff) problems.push('חסר awinaffid');
     else if (network.publisher_id && aff !== String(network.publisher_id)) problems.push('awinaffid לא תואם למזהה המפרסם שלך');
   }
@@ -69,7 +73,7 @@ export async function checkLink(linkId) {
   const landsOnMerchant = live.finalHost && link.merchant_domain ? live.finalHost.endsWith(link.merchant_domain.replace(/^www\./, '')) : null;
   if (!live.reachable && !live.botBlocked) problems.push('הקישור לא נגיש (' + (live.finalStatus || live.error || live.chain.at(-1)?.error) + ')');
   if (landsOnMerchant === false) problems.push(`הקישור מגיע ל-${live.finalHost} ולא לדומיין של המוכר (${link.merchant_domain})`);
-  if (net.status !== 'approved') problems.push(`תוכנית ${net.name || link.network_id} עדיין לא מאושרת בחשבון שלך`);
+  if (!ACTIVE_NETWORK.includes(net.status)) problems.push(`החשבון שלך ב-${net.name || link.network_id} עדיין לא פעיל`);
 
   let status;
   if (problems.length) status = 'invalid';
@@ -92,7 +96,7 @@ export async function confirmLinkManually(linkId, note) {
   const net = await one('SELECT * FROM affiliate_networks WHERE id=$1', [link.network_id]);
   const s = structuralCheck(link.affiliate_url, link.network_id, net);
   if (!s.ok) throw new Error('לא ניתן לאשר: ' + s.problems.join('; '));
-  if (net.status !== 'approved') throw new Error('התוכנית עדיין לא מאושרת');
+  if (!ACTIVE_NETWORK.includes(net.status)) throw new Error('החשבון בתוכנית עדיין לא פעיל');
   const lc = { ...(link.last_check || {}), manual: { confirmedAt: new Date().toISOString(), note }, method: 'user_manual_click_test' };
   await q(`UPDATE affiliate_links SET status='verified', last_check=$2, last_checked=now() WHERE id=$1`, [linkId, JSON.stringify(lc)]);
   await log('affiliate_network', 'link_manual_confirm', `קישור #${linkId} אושר ידנית על ידי המשתמש`, { note }, 'audit');

@@ -156,6 +156,10 @@ const MIGRATIONS = [
   CREATE TABLE IF NOT EXISTS sessions (id text PRIMARY KEY, user_id int REFERENCES users(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL, created_at timestamptz DEFAULT now());
   CREATE TABLE IF NOT EXISTS oauth_states (state text PRIMARY KEY, platform text NOT NULL, verifier text, created_at timestamptz DEFAULT now());
   `,
+  // 2 — network activation evidence
+  `ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS activated_at timestamptz;
+   ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS evidence text;
+   ALTER TABLE affiliate_networks ADD COLUMN IF NOT EXISTS applied_at timestamptz;`,
 ];
 
 export async function migrate() {

@@ -127,9 +127,29 @@ api.post('/signals/preview', wrap(async c => { const b = await body(c); const s 
 
 // Networks & links
 api.get('/networks', wrap(() => many('SELECT * FROM affiliate_networks ORDER BY id')));
+// Real IDs only: format checks per network, placeholder rejection, and written evidence before activation.
+const ID_RULES = {
+  amazon_us: { field: 'tracking_tag', re: /^[a-z0-9][a-z0-9-]{1,40}-2\d$/, msg: 'Tracking ID של אמזון ארה"ב נראה כמו name-20 (בדיוק כפי שמופיע ב-Associates Central)' },
+  aliexpress: { field: 'tracking_tag', re: /^[A-Za-z0-9_-]{2,64}$/, msg: 'הזן את ה-Tracking ID שיצרת ב-AliExpress Portals (Account → Tracking ID)' },
+  awin: { field: 'publisher_id', re: /^\d{3,10}$/, msg: 'Publisher ID של Awin הוא מספר' },
+  cj: { field: 'publisher_id', re: /^\d{5,10}$/, msg: 'מזהה CJ (PID / Website ID) הוא מספר' },
+  impact: { field: 'publisher_id', re: /^[A-Za-z0-9-]{4,40}$/, msg: 'הזן את ה-Account SID / Partner ID מ-impact.com' },
+};
+const PLACEHOLDER = /(test|example|placeholder|dummy|fake|xxx|demo|your[-_ ]?id|changeme|1234)/i;
 api.patch('/networks/:id', wrap(async c => {
-  const b = await body(c); const f = ['status', 'publisher_id', 'tracking_tag', 'notes'].filter(k => b[k] !== undefined);
-  const r = await one(`UPDATE affiliate_networks SET ${f.map((k, i) => `${k}=$${i + 2}`).join(',')}, updated_at=now() WHERE id=$1 RETURNING *`, [c.req.param('id'), ...f.map(k => b[k])]);
+  const b = await body(c); const id = c.req.param('id');
+  const cur = await one('SELECT * FROM affiliate_networks WHERE id=$1', [id]);
+  const next = { ...cur, ...b };
+  for (const k of ['publisher_id', 'tracking_tag']) if (b[k]) { b[k] = String(b[k]).trim(); if (PLACEHOLDER.test(b[k])) throw new Error('הערך נראה כמו מזהה זמני/דמה. הזן רק את המזהה האמיתי מהחשבון שלך.'); }
+  if (['approved', 'active_under_review'].includes(next.status) && !['approved', 'active_under_review'].includes(cur.status)) {
+    const rule = ID_RULES[id];
+    if (rule && !rule.re.test(String(next[rule.field] || '').trim())) throw new Error('לא ניתן לסמן כפעיל: ' + rule.msg);
+    if (!String(b.evidence || '').trim()) throw new Error('לא ניתן לסמן כפעיל בלי לתעד איך זה אומת (למשל: "מייל אישור מ-Amazon מתאריך…")');
+    b.activated_at = new Date().toISOString();
+  }
+  if (next.status === 'applied' && !cur.applied_at) b.applied_at = new Date().toISOString();
+  const f = ['status', 'publisher_id', 'tracking_tag', 'notes', 'evidence', 'activated_at', 'applied_at'].filter(k => b[k] !== undefined);
+  const r = await one(`UPDATE affiliate_networks SET ${f.map((k, i) => `${k}=$${i + 2}`).join(',')}, updated_at=now() WHERE id=$1 RETURNING *`, [id, ...f.map(k => b[k])]);
   await log('affiliate_network', 'network_updated', `רשת ${r.name} עודכנה: ${r.status}`, { fields: f }, 'audit');
   return r;
 }));

@@ -105,7 +105,7 @@ export function computeScore(product, signals, net) {
     ev.commission = [`${rate}% × $${price} ≈ $${perSale.toFixed(2)} למכירה (הערכה, לפני ביטולים)`];
   }
   if (net) {
-    c.merchant_reliability = net.status === 'approved' ? 85 : net.status === 'pending_approval' || net.status === 'applied' ? 60 : 45;
+    c.merchant_reliability = net.status === 'approved' ? 85 : net.status === 'active_under_review' ? 75 : net.status === 'pending_approval' || net.status === 'applied' ? 60 : 45;
     ev.merchant_reliability = [`${net.name}: ${net.status}`];
   }
   if (price != null) { c.price = price >= 15 && price <= 80 ? 90 : price < 15 ? 55 : price <= 200 ? 65 : 40; ev.price = [`$${price} (טווח קנייה אימפולסיבית: $15–80)`]; }

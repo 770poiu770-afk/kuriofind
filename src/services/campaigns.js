@@ -16,7 +16,7 @@ export async function runCampaign(productId, { lang = 'en', platforms = ['tiktok
   const score = await step('evaluate', () => scoreProduct(productId));
   const net = await step('affiliate_availability', async () => {
     const n = await one('SELECT * FROM affiliate_networks WHERE id=$1', [p.network_id]);
-    if (!n || n.status !== 'approved') throw new Error(`תוכנית האפיליאייט (${n?.name || 'לא הוגדרה'}) לא מאושרת`);
+    if (!n || !['approved', 'active_under_review'].includes(n.status)) throw new Error(`החשבון בתוכנית האפיליאייט (${n?.name || 'לא הוגדרה'}) לא פעיל`);
     return n.name;
   });
   const link = await step('verify_link', async () => {

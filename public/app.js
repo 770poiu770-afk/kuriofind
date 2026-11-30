@@ -10,7 +10,7 @@ const T = {
 const t = k => T[LANG][k] || T.he[k] || k;
 const ICONS = { overview: '◎', command: '✦', finder: '⌕', products: '▤', networks: '⛓', links: '🔗', studio: '🎬', videos: '▶', images: '🖼', social: '◉', calendar: '🗓', campaigns: '🚀', analytics: '📈', earnings: '₪', payouts: '💳', rules: '⚙', agents: '🤖', settings: '☰', security: '🛡' };
 const SECTIONS = Object.keys(ICONS);
-const ST = { verified: 'עובד ומאומת', connected_untested: 'מחובר, לא נבדק', awaiting_approval: 'ממתין לאישור חיצוני', requires_action: 'דורש פעולה שלך', unavailable: 'לא זמין', candidate: 'מועמד', qualified: 'מוכשר', approved: 'מאושר', promoting: 'בקידום', paused: 'מושהה', rejected: 'נדחה', unavailable_p: 'לא זמין', unverified: 'לא מאומת', invalid: 'לא תקין', scheduled: 'מתוזמן', needs_confirmation: 'ממתין לאישורך', publishing: 'מתפרסם', published: 'פורסם', published_private: 'פורסם כפרטי', failed: 'נכשל', cancelled: 'בוטל', manual_pending: 'להעלאה ידנית', pending: 'ממתין', paid: 'שולם', passed: 'עבר QA', blocked: 'נחסם ב-QA', not_connected: 'לא מחובר', connected: 'מחובר', token_expired: 'פג תוקף', error: 'שגיאה', not_applied: 'לא נרשם', applied: 'נשלחה בקשה', pending_approval: 'ממתין לאישור', draft: 'טיוטה', awaiting: 'ממתין לאישור', running: 'רץ', 'n/a': '—' };
+const ST = { verified: 'עובד ומאומת', connected_untested: 'מחובר, לא נבדק', awaiting_approval: 'ממתין לאישור חיצוני', requires_action: 'דורש פעולה שלך', unavailable: 'לא זמין', candidate: 'מועמד', qualified: 'מוכשר', approved: 'מאושר', promoting: 'בקידום', paused: 'מושהה', rejected: 'נדחה', unavailable_p: 'לא זמין', unverified: 'לא מאומת', invalid: 'לא תקין', scheduled: 'מתוזמן', needs_confirmation: 'ממתין לאישורך', publishing: 'מתפרסם', published: 'פורסם', published_private: 'פורסם כפרטי', failed: 'נכשל', cancelled: 'בוטל', manual_pending: 'להעלאה ידנית', pending: 'ממתין', paid: 'שולם', passed: 'עבר QA', blocked: 'נחסם ב-QA', not_connected: 'לא מחובר', connected: 'מחובר', token_expired: 'פג תוקף', error: 'שגיאה', not_applied: 'לא נרשם', applied: 'נשלחה בקשה', pending_approval: 'ממתין לאישור', active_under_review: 'פעיל — בבדיקה סופית', suspended: 'מושעה', draft: 'טיוטה', awaiting: 'ממתין לאישור', running: 'רץ', 'n/a': '—' };
 const badge = s => `<span class="b ${esc(s)}">${esc(LANG === 'he' ? (ST[s] || s) : s)}</span>`;
 const fmt = (n, d = 0) => n == null ? '—' : Number(n).toLocaleString(LANG === 'he' ? 'he-IL' : 'en-US', { maximumFractionDigits: d });
 const date = d => d ? new Date(d).toLocaleString(LANG === 'he' ? 'he-IL' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) : '—';
@@ -153,12 +153,16 @@ const VIEWS = {
 
   async networks() {
     const ns = await api('/networks');
-    $('#view').innerHTML = `<div class="grid g2">${ns.map(n => `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(n.name)}</h3>${badge(n.status)}</div>
+    $('#view').innerHTML = `<div class="card small" style="margin-bottom:14px">המערכת תומכת בכמה רשתות במקביל: לכל מוצר יכולים להיות קישורים מכמה רשתות, וכל קישור נבדק מול החשבון שלו. רשת נחשבת "פעילה" רק אחרי שהזנת את המזהה האמיתי מהחשבון ותיעדת איך האישור התקבל. מזהים זמניים או מזהי דמה נחסמים.</div>
+    <div class="grid g2">${ns.map(n => `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(n.name)}</h3>${badge(n.status)}</div>
       <div class="small" style="margin:10px 0">${NET_GUIDE[n.id] || ''}</div>
-      <form data-net="${n.id}"><div class="row"><div class="grow"><label>סטטוס בחשבון שלך</label><select name="status">${['not_applied', 'applied', 'pending_approval', 'approved', 'rejected', 'suspended'].map(s => `<option value="${s}" ${n.status === s ? 'selected' : ''}>${ST[s] || s}</option>`).join('')}</select></div>
-      <div class="grow"><label>${n.id.startsWith('amazon') ? 'Tracking ID (למשל kuriofind-20)' : 'Publisher ID'}</label><input name="${n.id.startsWith('amazon') ? 'tracking_tag' : 'publisher_id'}" value="${esc(n.id.startsWith('amazon') ? n.tracking_tag || '' : n.publisher_id || '')}"></div></div>
-      <label>הערות</label><input name="notes" value="${esc(n.notes || '')}"><div style="margin-top:10px"><button class="btn sm">${t('save')}</button> <span class="muted small">סמן "מאושר" רק אחרי שקיבלת אישור בפועל מהתוכנית.</span></div></form></div>`).join('')}</div>`;
-    document.querySelectorAll('[data-net]').forEach(f => f.onsubmit = e => { e.preventDefault(); act(e.submitter, () => api('/networks/' + f.dataset.net, { method: 'PATCH', body: Object.fromEntries(new FormData(f)) }), 'נשמר').then(route); });
+      ${n.applied_at ? `<div class="small muted">נשלחה בקשה: ${date(n.applied_at)}</div>` : ''}${n.activated_at ? `<div class="small muted">הופעל: ${date(n.activated_at)} · ${esc(n.evidence || '')}</div>` : ''}
+      <form data-net="${n.id}"><label>סטטוס בחשבון שלך</label><select name="status">${['not_applied', 'applied', 'pending_approval', 'active_under_review', 'approved', 'rejected', 'suspended'].map(s => `<option value="${s}" ${n.status === s ? 'selected' : ''}>${ST[s] || s}</option>`).join('')}</select>
+      <div class="row"><div class="grow"><label>Tracking ID ${n.id === 'amazon_us' ? '(למשל name-20)' : n.id === 'aliexpress' ? '(מ-Portals → Account → Tracking ID)' : ''}</label><input name="tracking_tag" dir="ltr" value="${esc(n.tracking_tag || '')}"></div>
+      <div class="grow"><label>Publisher / Account ID</label><input name="publisher_id" dir="ltr" value="${esc(n.publisher_id || '')}"></div></div>
+      <label>איך אומת (חובה כשמסמנים "פעיל")</label><input name="evidence" placeholder="למשל: מייל אישור מ-AliExpress Portals מ-01.12.2026" value="">
+      <label>הערות</label><input name="notes" value="${esc(n.notes || '')}"><div style="margin-top:10px"><button class="btn sm">${t('save')}</button></div></form></div>`).join('')}</div>`;
+    document.querySelectorAll('[data-net]').forEach(f => f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (!d.evidence) delete d.evidence; act(e.submitter, () => api('/networks/' + f.dataset.net, { method: 'PATCH', body: d }), 'נשמר').then(r => r && route()); });
   },
 
   async links() {
@@ -381,7 +385,8 @@ function secretForm(name) {
 }
 
 const NET_GUIDE = {
-  amazon_us: `<b>הכי מתאים להתחלה.</b> מקבל תושבי ישראל; תשלום בהעברה בנקאית בינלאומית/כרטיס מתנה. עמלות לפי קטגוריה (בערך 1–10%), עוגייה של 24 שעות. <b>תנאי קריטי:</b> 3 מכירות מזכות תוך 180 יום מההרשמה, אחרת החשבון נסגר. רשתות שמתקבלות: TikTok, Instagram, YouTube, אתר — חייב להיות פומבי עם תוכן. API (Creators API) דורש 10 מכירות ב-30 יום — עד אז מוסיפים מוצרים וקישורים ידנית עם SiteStripe.`,
+  amazon_us: `<b>הרשמה:</b> affiliate-program.amazon.com → Sign up. אפשר להתחיל לייצר קישורים מיד אחרי ההרשמה. הבדיקה הסופית של אמזון מתבצעת רק אחרי 3 מכירות מזכות בתוך 180 יום (הזמנות שלך לא נחשבות). בשלב הזה סמן "פעיל — בבדיקה סופית". <b>האתר:</b> צריך תוכן מקורי ועדכני (כלל אצבע: לפחות 10 פוסטים). <b>רשתות:</b> כתובת מדויקת של הפרופיל, ציבורי, ובדרך כלל לפחות 500 עוקבים אורגניים. <b>אחרי דחייה אמזון לא בודקת שוב</b>, אפשר רק להגיש בקשה חדשה.`,
+  aliexpress: `<b>הרשמה:</b> portals.aliexpress.com → Join/Sign in עם חשבון AliExpress רגיל. מזינים ערוץ קידום (האתר או רשת חברתית), מאשרים את ההסכם ומחכים לבדיקה ידנית. אחרי האישור יוצרים Tracking ID (Account → Tracking ID). <b>תשלום:</b> העברה בנקאית בינלאומית (SWIFT). בדוק בדשבורד את הסף ואת העמלה על כל משיכה. <b>שים לב:</b> לא כל מוצר מזכה בעמלה. בודקים ב-portals.aliexpress.com/linkchecker.htm.`,
   awin: 'מקבל מפרסמים בינלאומיים; תשלום דרך Payoneer/העברה בינלאומית, סף מינימלי נמוך ($20), תשלום פעמיים בחודש. לפעמים דמי הרשמה קטנים שמוחזרים. כל מותג מאשר בנפרד. API דיווח זמין.',
   impact: 'מקבל מפרסמים מישראל; משיכה מ-$10 ב-PayPal/העברה. כל מותג מאשר בנפרד וחלקם מאשרים רק אתרים/ערוצים עם קהל. API דיווח זמין.',
   cj: 'מקבל מפרסמים בינלאומיים; תשלום דרך Payoneer. סף תשלום גבוה יותר ($50–100). כל מפרסם מאשר בנפרד. API דיווח זמין.',

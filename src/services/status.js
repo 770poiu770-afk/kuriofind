@@ -38,8 +38,8 @@ export async function integrationReport() {
 
   // Affiliate networks
   for (const n of Object.values(nets)) {
-    const st = n.status === 'approved' ? (verifiedLinks ? 'verified' : 'connected_untested') : ['applied', 'pending_approval'].includes(n.status) ? 'awaiting_approval' : n.status === 'rejected' ? 'unavailable' : 'requires_action';
-    add('רשתות שותפים', `net_${n.id}`, n.name, st, { not_applied: 'לא נרשמת עדיין', applied: 'נשלחה בקשה', pending_approval: 'ממתין לאישור', approved: 'מאושר', rejected: 'נדחה', suspended: 'מושעה' }[n.status] + (n.tracking_tag ? ` · Tracking ID: ${n.tracking_tag}` : ''), st === 'requires_action' ? 'הירשם לפי המדריך בעמוד "רשתות שותפים"' : null);
+    const st = ['approved', 'active_under_review'].includes(n.status) ? (verifiedLinks ? 'verified' : 'connected_untested') : ['applied', 'pending_approval'].includes(n.status) ? 'awaiting_approval' : n.status === 'rejected' ? 'unavailable' : 'requires_action';
+    add('רשתות שותפים', `net_${n.id}`, n.name, st, { not_applied: 'לא נרשמת עדיין', applied: 'נשלחה בקשה', pending_approval: 'ממתין לאישור', active_under_review: 'פעיל — בבדיקה סופית', approved: 'מאושר סופית', rejected: 'נדחה', suspended: 'מושעה' }[n.status] + (n.tracking_tag ? ` · Tracking ID: ${n.tracking_tag}` : ''), st === 'requires_action' ? 'הירשם לפי המדריך בעמוד "רשתות שותפים"' : null);
   }
   add('רשתות שותפים', 'links', 'קישורי אפיליאייט מאומתים', verifiedLinks ? 'verified' : 'requires_action', `${verifiedLinks} קישורים עברו בדיקה`);
   add('רשתות שותפים', 'click_tracking', 'מעקב קליקים (/go)', realClicks ? 'verified' : 'connected_untested', realClicks ? `${realClicks} קליקים אמיתיים נרשמו` : 'פעיל; טרם נרשם קליק אמיתי');
