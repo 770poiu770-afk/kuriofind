@@ -29,7 +29,8 @@ app.use('*', async (c, next) => {
   if (!c.req.path.startsWith('/media/')) c.header('x-frame-options', 'DENY');
 });
 
-app.get('/healthz', async c => { await one('SELECT 1'); return c.json({ ok: true }); });
+const masterKeyOk = () => { const k = process.env.MASTER_KEY || ''; return k.length >= 32 && !k.includes('${{'); };
+app.get('/healthz', async c => { await one('SELECT 1'); return c.json({ ok: true, masterKeyOk: masterKeyOk(), mediaDir: !!process.env.MEDIA_DIR, ffmpeg: true }); });
 
 // Static: brand assets, dashboard app, generated media (videos must be publicly fetchable for Instagram's video_url)
 app.use('/brand/*', serveStatic({ root: ROOT }));
